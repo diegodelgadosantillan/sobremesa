@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF4E4">
+<title>Sobremesa · Juegos para platicar en familia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   PREGUNTAS Y RETOS DEL JUEGO
+   =====================================================================
+
+   Aquí están TODAS las preguntas y retos. Puedes cambiarlas, agregar
+   nuevas o borrar las que no te gusten.
+
+   Cada pregunta es una línea así:
+
+       { modo: "recuerdos", texto: "Aquí va la pregunta" },
+
+   - "modo" dice a qué juego pertenece. Usa SOLO uno de estos:
+         "verdad"     → Verdad o reto (las verdades)
+         "reto"       → Verdad o reto (los retos)
+         "recuerdos"  → Recuerdos de familia
+         "prefieres"  → ¿Qué prefieres?
+         "probable"   → ¿Quién es más probable que...?
+         "conocenos"  → Conócenos mejor
+     (El Modo sorpresa usa todas automáticamente; no necesita preguntas
+     propias.)
+
+   - "texto" es lo que se lee en la tarjeta. Va entre comillas.
+
+   CÓMO EDITAR SIN ROMPER NADA:
+   1. Para AGREGAR: copia una línea completa, pégala debajo y cambia el
+      texto que está entre comillas.
+   2. Para BORRAR: borra la línea completa, desde la { hasta la },
+   3. Para CAMBIAR: cambia solo lo que está entre las comillas.
+   4. Cada línea termina en coma ( }, ). No se te olvide.
+   5. Si quieres usar comillas dentro del texto, usa las «angulares»
+      o 'sencillas', no las "dobles".
+   ===================================================================== */
+
+const PREGUNTAS = [
+
+  /* ---------------------------------------------------------------
+     VERDAD O RETO · Las VERDADES
+     (el jugador contesta con la verdad)
+     --------------------------------------------------------------- */
+  { modo: "verdad", texto: "¿Cuál es la comida que más se te antoja ahorita mismo?" },
+  { modo: "verdad", texto: "¿Qué es lo más chistoso que te ha pasado en la escuela o en el trabajo?" },
+  { modo: "verdad", texto: "¿Alguna vez te has comido algo a escondidas en la cocina? ¿Qué fue?" },
+  { modo: "verdad", texto: "¿Cuál es tu caricatura o programa favorito de todos los tiempos?" },
+  { modo: "verdad", texto: "¿Qué superpoder te gustaría tener y para qué lo usarías?" },
+  { modo: "verdad", texto: "¿Cuál es la canción que cantas cuando crees que nadie te oye?" },
+  { modo: "verdad", texto: "¿Qué es lo que más te gusta hacer los domingos?" },
+  { modo: "verdad", texto: "¿Alguna vez te has quedado dormido en un lugar chistoso? ¿Dónde?" },
+  { modo: "verdad", texto: "¿Qué platillo de la familia te comerías diario si pudieras?" },
+  { modo: "verdad", texto: "¿Cuál ha sido tu disfraz favorito?" },
+  { modo: "verdad", texto: "¿Qué cosa te da risa aunque sepas que no deberías reírte?" },
+  { modo: "verdad", texto: "¿Qué es lo más valiente que has hecho?" },
+  { modo: "verdad", texto: "Si pudieras cambiar de lugar por un día con alguien de esta mesa, ¿con quién sería?" },
+  { modo: "verdad", texto: "¿Qué juguete o cosa de cuando eras más chico todavía guardas?" },
+  { modo: "verdad", texto: "¿Cuál es la palabra que más dices sin darte cuenta?" },
+
+  /* ---------------------------------------------------------------
+     VERDAD O RETO · Los RETOS
+     (cosas sencillas que se pueden hacer en la sala)
+     --------------------------------------------------------------- */
+  { modo: "reto", texto: "Imita a alguien de esta mesa hasta que adivinen quién es." },
+  { modo: "reto", texto: "Canta el coro de una canción que todos conozcan." },
+  { modo: "reto", texto: "Cuenta un chiste. Si nadie se ríe, cuenta otro." },
+  { modo: "reto", texto: "Habla como robot hasta que te vuelva a tocar." },
+  { modo: "reto", texto: "Imita a un animal y que los demás adivinen cuál es." },
+  { modo: "reto", texto: "Baila 15 segundos sin música." },
+  { modo: "reto", texto: "Di este trabalenguas tres veces seguidas: «Tres tristes tigres tragaban trigo en un trigal»." },
+  { modo: "reto", texto: "Quédate como estatua 10 segundos sin reírte mientras los demás te hacen caras." },
+  { modo: "reto", texto: "Dile algo bonito y sincero a cada persona de la mesa." },
+  { modo: "reto", texto: "Narra lo que está pasando en la sala como si fuera un partido de futbol." },
+  { modo: "reto", texto: "Actúa una película sin hablar y que los demás adivinen cuál es." },
+  { modo: "reto", texto: "Inventa un saludo secreto con la persona que está a tu derecha." },
+  { modo: "reto", texto: "Di el abecedario lo más rápido que puedas." },
+  { modo: "reto", texto: "Da el pronóstico del clima de mañana como si salieras en la tele." },
+  { modo: "reto", texto: "Inventa una canción cariñosa de cuatro versos sobre la persona a tu izquierda." },
+
+  /* ---------------------------------------------------------------
+     RECUERDOS DE FAMILIA
+     (historias y momentos que hemos vivido juntos)
+     --------------------------------------------------------------- */
+  { modo: "recuerdos", texto: "¿Cuál es el viaje en familia que más recuerdas y por qué?" },
+  { modo: "recuerdos", texto: "¿Cuál ha sido la Navidad o la posada más divertida que hemos pasado juntos?" },
+  { modo: "recuerdos", texto: "¿Qué comida te recuerda a tu casa o a cuando eras niño o niña?" },
+  { modo: "recuerdos", texto: "¿Cuál es la anécdota familiar que siempre se cuenta en las reuniones?" },
+  { modo: "recuerdos", texto: "¿Te acuerdas de una vez que nos hayamos reído hasta llorar? ¿Qué pasó?" },
+  { modo: "recuerdos", texto: "¿Qué juego jugabas de chico que te gustaría enseñarnos?" },
+  { modo: "recuerdos", texto: "¿Qué recuerdas de tu primer día de escuela?" },
+  { modo: "recuerdos", texto: "¿Cuál es tu foto familiar favorita y qué estaba pasando ese día?" },
+  { modo: "recuerdos", texto: "¿Qué tradición de la familia te gusta más?" },
+  { modo: "recuerdos", texto: "¿Qué fiesta de cumpleaños recuerdas con más cariño?" },
+  { modo: "recuerdos", texto: "¿Cuál es la travesura más chistosa que recuerdas de alguien de la familia?" },
+  { modo: "recuerdos", texto: "¿Qué canción te hace pensar en la familia?" },
+  { modo: "recuerdos", texto: "¿Cuál ha sido uno de los días más felices que has pasado con esta familia?" },
+  { modo: "recuerdos", texto: "¿Qué receta de la familia te gustaría aprender a preparar?" },
+  { modo: "recuerdos", texto: "¿Cuál es la historia más chistosa que conoces con una mascota?" },
+  { modo: "recuerdos", texto: "¿Qué es algo que aprendiste de alguien de esta mesa?" },
+  { modo: "recuerdos", texto: "¿Cómo era tu cuarto cuando eras niño o niña?" },
+  { modo: "recuerdos", texto: "¿Qué película hemos visto juntos que siempre te da gusto volver a ver?" },
+  { modo: "recuerdos", texto: "¿Cuál es el regalo más especial que te ha dado alguien de la familia?" },
+  { modo: "recuerdos", texto: "¿Qué lugar de tu infancia te gustaría visitar otra vez?" },
+  { modo: "recuerdos", texto: "¿Qué apodo cariñoso has tenido en la familia y de dónde salió?" },
+  { modo: "recuerdos", texto: "¿Te acuerdas de un paseo donde algo salió mal pero terminó siendo divertido?" },
+  { modo: "recuerdos", texto: "¿Qué hacía la familia los domingos cuando eras más chico?" },
+  { modo: "recuerdos", texto: "¿Qué historia de los abuelos o de los papás te encanta que te cuenten?" },
+  { modo: "recuerdos", texto: "¿Cuál es el mejor consejo que te ha dado alguien de la familia?" },
+
+  /* ---------------------------------------------------------------
+     ¿QUÉ PREFIERES?
+     (dilemas divertidos de dos opciones)
+     --------------------------------------------------------------- */
+  { modo: "prefieres", texto: "¿Poder volar o poder hacerte invisible?" },
+  { modo: "prefieres", texto: "¿Comer solo tacos o solo tamales por el resto de tu vida?" },
+  { modo: "prefieres", texto: "¿Vivir en la playa o vivir en el bosque?" },
+  { modo: "prefieres", texto: "¿Hablar con los animales o hablar todos los idiomas del mundo?" },
+  { modo: "prefieres", texto: "¿Tener un dinosaurio de mascota o un dragón de mascota?" },
+  { modo: "prefieres", texto: "¿Que siempre fuera Navidad o que siempre fuera tu cumpleaños?" },
+  { modo: "prefieres", texto: "¿Comer solo cosas dulces o solo cosas saladas durante un mes?" },
+  { modo: "prefieres", texto: "¿Viajar al pasado o viajar al futuro?" },
+  { modo: "prefieres", texto: "¿Tener una alberca gigante o un parque de diversiones en tu casa?" },
+  { modo: "prefieres", texto: "¿Ser el mejor cantante del mundo o el mejor futbolista del mundo?" },
+  { modo: "prefieres", texto: "¿Que lluevan palomitas o que nieve helado?" },
+  { modo: "prefieres", texto: "¿Vivir en una casa en un árbol o en una casa bajo el mar?" },
+  { modo: "prefieres", texto: "¿Ir de paseo a la Luna o al fondo del mar?" },
+  { modo: "prefieres", texto: "¿Leer la mente de tu mascota o que tu mascota pueda hablar?" },
+  { modo: "prefieres", texto: "¿Chilaquiles verdes o chilaquiles rojos?" },
+  { modo: "prefieres", texto: "¿Ser súper fuerte o ser súper rápido?" },
+  { modo: "prefieres", texto: "¿Tener un robot que haga el quehacer o un coche que vuele?" },
+  { modo: "prefieres", texto: "¿Vivir un año sin tele o vivir un año sin música?" },
+  { modo: "prefieres", texto: "¿Saltar como canguro o nadar como delfín?" },
+  { modo: "prefieres", texto: "¿Ser el personaje de una caricatura o el de una película?" },
+  { modo: "prefieres", texto: "¿Que tus zapatos hagan «cuac» al caminar o que tu estornudo suene a trompeta?" },
+  { modo: "prefieres", texto: "¿Hacer pijamada en la sala con toda la familia o acampar en el patio?" },
+  { modo: "prefieres", texto: "¿Pozole o enchiladas para tu cumpleaños?" },
+  { modo: "prefieres", texto: "¿Vacaciones eternas en invierno o vacaciones eternas en verano?" },
+  { modo: "prefieres", texto: "¿Tener un botón para pausar el tiempo o uno para repetir el mejor día de tu vida?" },
+
+  /* ---------------------------------------------------------------
+     ¿QUIÉN ES MÁS PROBABLE QUE...?
+     (todos señalan a alguien de la mesa; solo cosas bonitas o chistosas)
+     --------------------------------------------------------------- */
+  { modo: "probable", texto: "¿Quién es más probable que se ría en el momento menos indicado?" },
+  { modo: "probable", texto: "¿Quién es más probable que se coma el último pan dulce?" },
+  { modo: "probable", texto: "¿Quién es más probable que se vuelva famoso?" },
+  { modo: "probable", texto: "¿Quién es más probable que adopte diez mascotas?" },
+  { modo: "probable", texto: "¿Quién es más probable que se quede dormido viendo una película?" },
+  { modo: "probable", texto: "¿Quién es más probable que organice la próxima fiesta familiar?" },
+  { modo: "probable", texto: "¿Quién es más probable que invente algo que cambie el mundo?" },
+  { modo: "probable", texto: "¿Quién es más probable que se pierda en el súper?" },
+  { modo: "probable", texto: "¿Quién es más probable que cante en el karaoke toda la noche?" },
+  { modo: "probable", texto: "¿Quién es más probable que haga reír a todos en una reunión?" },
+  { modo: "probable", texto: "¿Quién es más probable que gane un concurso de baile?" },
+  { modo: "probable", texto: "¿Quién es más probable que invente una receta deliciosa en el momento?" },
+  { modo: "probable", texto: "¿Quién es más probable que viaje a la Luna?" },
+  { modo: "probable", texto: "¿Quién es más probable que llore de emoción con una película de caricaturas?" },
+  { modo: "probable", texto: "¿Quién es más probable que ayude a un desconocido sin pensarlo dos veces?" },
+  { modo: "probable", texto: "¿Quién es más probable que encuentre algo que todos creían perdido?" },
+  { modo: "probable", texto: "¿Quién es más probable que escriba un libro?" },
+  { modo: "probable", texto: "¿Quién es más probable que salga con calcetines de diferente color sin darse cuenta?" },
+  { modo: "probable", texto: "¿Quién es más probable que sea el primero en despertarse el domingo?" },
+  { modo: "probable", texto: "¿Quién es más probable que gane un concurso de comer tacos?" },
+  { modo: "probable", texto: "¿Quién es más probable que tenga la idea más loca para las vacaciones?" },
+  { modo: "probable", texto: "¿Quién es más probable que dé el mejor abrazo de la familia?" },
+  { modo: "probable", texto: "¿Quién es más probable que se haga amigo de cualquiera en una fila?" },
+  { modo: "probable", texto: "¿Quién es más probable que se aprenda todas las canciones de una película?" },
+  { modo: "probable", texto: "¿Quién es más probable que tenga un plan B para todo?" },
+
+  /* ---------------------------------------------------------------
+     CONÓCENOS MEJOR
+     (para descubrir cosas que no sabemos unos de otros)
+     --------------------------------------------------------------- */
+  { modo: "conocenos", texto: "¿Qué querías ser de grande cuando eras niño o niña?" },
+  { modo: "conocenos", texto: "¿Cuál es tu comida favorita y cuál es la que menos te gusta?" },
+  { modo: "conocenos", texto: "¿Qué es algo que te hace muy feliz y que tal vez no sabemos?" },
+  { modo: "conocenos", texto: "Si pudieras aprender algo nuevo mañana mismo, ¿qué sería?" },
+  { modo: "conocenos", texto: "¿Cuál es tu lugar favorito de la casa y por qué?" },
+  { modo: "conocenos", texto: "¿Qué animal crees que se parece más a ti en su forma de ser?" },
+  { modo: "conocenos", texto: "¿Qué es lo que más te gusta de ti?" },
+  { modo: "conocenos", texto: "¿Cuál es tu palabra favorita?" },
+  { modo: "conocenos", texto: "¿A quién admiras mucho y por qué?" },
+  { modo: "conocenos", texto: "¿Qué harías con un día completo libre, sin ningún pendiente?" },
+  { modo: "conocenos", texto: "¿Cuál es tu color favorito y qué te recuerda?" },
+  { modo: "conocenos", texto: "¿Qué sueño o meta tienes para este año?" },
+  { modo: "conocenos", texto: "¿Qué te gusta hacer cuando estás aburrido?" },
+  { modo: "conocenos", texto: "¿Qué lugar del mundo te gustaría conocer?" },
+  { modo: "conocenos", texto: "¿Cuál es tu cuento, libro o historia favorita?" },
+  { modo: "conocenos", texto: "¿Qué te gustaría intentar algún día aunque te dé un poquito de nervios?" },
+  { modo: "conocenos", texto: "¿Cuál es tu antojito mexicano favorito?" },
+  { modo: "conocenos", texto: "¿Qué te pone de buen humor en un día difícil?" },
+  { modo: "conocenos", texto: "¿Tienes algún talento escondido? ¡Cuéntanos!" },
+  { modo: "conocenos", texto: "¿Qué es lo que más te gusta de esta familia?" },
+  { modo: "conocenos", texto: "¿Cuál es tu temporada favorita del año y por qué?" },
+  { modo: "conocenos", texto: "Si tuvieras una tiendita, ¿qué venderías?" },
+  { modo: "conocenos", texto: "¿Qué canción pondrías ahorita para alegrar a todos?" },
+  { modo: "conocenos", texto: "¿Qué detalle pequeño te alegra el día?" },
+  { modo: "conocenos", texto: "Si fueras un sabor de helado, ¿cuál serías y por qué?" },
+
+];
+/* ======================= FIN DE LAS PREGUNTAS ======================= */
+</script>
+
+<style>
+  :root{
+    --bg:#FFF4E4;
+    --ink:#3A2618;
+    --ink-soft:#7A5D48;
+    --paper:#FFFFFF;
+    --line:#F0DFC8;
+    --accent:#E8553D;
+    --radius:28px;
+    --shadow:0 10px 30px rgba(120,70,30,.14), 0 2px 6px rgba(120,70,30,.08);
+    --safe-b:env(safe-area-inset-bottom, 0px);
+    --safe-t:env(safe-area-inset-top, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:18px;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  h1,h2,h3,.display{font-family:"Baloo 2","Nunito",system-ui,sans-serif;line-height:1.1;margin:0}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+  .app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+  .screen{flex:1;display:flex;flex-direction:column;padding:calc(18px + var(--safe-t)) 20px calc(20px + var(--safe-b));animation:screenIn .35s ease both}
+  .screen[hidden]{display:none}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- Botones ---------- */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;min-height:64px;padding:14px 22px;border-radius:20px;
+    font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.35rem;
+    background:var(--accent);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);
+    transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.14)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+  .btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin-bottom:10px}
+  .icon-btn{
+    min-height:48px;min-width:48px;padding:0 16px;border-radius:16px;
+    background:var(--paper);border:2px solid var(--line);
+    font-weight:800;font-size:1rem;display:inline-flex;align-items:center;gap:6px;
+  }
+  .icon-btn:active{transform:scale(.97)}
+
+  /* ---------- Inicio ---------- */
+  #inicio{justify-content:space-between;text-align:center}
+  .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  .logo{
+    width:132px;height:132px;border-radius:40px;display:grid;place-items:center;
+    background:conic-gradient(from 200deg,#E8553D,#E9A23B,#1FA39A,#3B82C4,#C2408A,#E8553D);
+    box-shadow:var(--shadow);transform:rotate(-6deg);
+  }
+  .logo span{width:100px;height:100px;border-radius:30px;background:var(--bg);display:grid;place-items:center;font-size:3.4rem;transform:rotate(6deg)}
+  .hero h1{font-size:3.4rem;font-weight:800;letter-spacing:-.5px}
+  .hero p{margin:0;font-size:1.2rem;color:var(--ink-soft);max-width:22ch}
+  .confeti{display:flex;gap:8px;justify-content:center}
+  .confeti i{width:12px;height:12px;border-radius:50%}
+
+  /* ---------- Jugadores ---------- */
+  .title{font-size:2.1rem;font-weight:800;margin:4px 0 6px}
+  .subtitle{color:var(--ink-soft);margin:0 0 18px;font-size:1.05rem}
+  .add-row{display:flex;gap:10px}
+  .add-row input{
+    flex:1;min-width:0;min-height:60px;padding:0 18px;border-radius:18px;
+    border:2px solid var(--line);background:var(--paper);font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink);
+  }
+  .add-row input::placeholder{color:#B9A08A;font-weight:600}
+  .add-row .btn{width:auto;min-width:64px;padding:0 18px;font-size:2rem;line-height:1}
+  .players{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto}
+  .players li{
+    display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:18px;
+    padding:8px 8px 8px 12px;border:2px solid var(--line);font-weight:800;font-size:1.2rem;
+    animation:screenIn .25s ease both;
+  }
+  .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Baloo 2";font-size:1.3rem;flex:none}
+  .players li .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .remove{width:48px;height:48px;border-radius:14px;font-size:1.4rem;color:var(--ink-soft);flex:none}
+  .remove:active{background:#FBE9E5}
+  .empty{color:var(--ink-soft);text-align:center;padding:24px 10px;border:2px dashed var(--line);border-radius:18px}
+  .hint{text-align:center;color:var(--ink-soft);font-size:.95rem;margin:0 0 10px;min-height:1.3em}
+
+  /* ---------- Modalidades ---------- */
+  .modes{display:flex;flex-direction:column;gap:12px;flex:1}
+  .mode{
+    display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    padding:14px 16px;border-radius:22px;background:var(--c);color:#fff;
+    box-shadow:0 5px 0 var(--cd);min-height:84px;transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--cd)}
+  .mode .emoji{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.9rem;flex:none}
+  .mode strong{display:block;font-family:"Baloo 2";font-size:1.35rem;line-height:1.1}
+  .mode small{display:block;font-size:.95rem;opacity:.92;margin-top:2px;font-weight:700}
+
+  /* ---------- Juego ---------- */
+  #juego{background:var(--soft);transition:background .5s ease;padding-bottom:calc(16px + var(--safe-b))}
+  .mode-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+    background:var(--c);color:#fff;font-weight:800;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;
+  }
+  .turn{text-align:center;margin:6px 0 14px}
+  .turn small{display:block;color:var(--ink-soft);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+  .turn .who{font-family:"Baloo 2";font-weight:800;font-size:2.2rem;color:var(--cd);line-height:1.1;word-break:break-word}
+  .card-wrap{flex:1;display:flex;align-items:stretch;perspective:900px;min-height:0}
+  .card{
+    flex:1;background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:26px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;
+    border-top:12px solid var(--c);position:relative;overflow:hidden;
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .card.out{opacity:0;transform:translateX(-24px) rotate(-1.5deg)}
+  .card.pre{opacity:0;transform:translateX(24px) rotate(1.5deg);transition:none}
+  .card .tag{
+    font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cd);
+    background:var(--soft);padding:6px 12px;border-radius:999px;
+  }
+  .card .text{font-family:"Baloo 2";font-weight:700;font-size:clamp(1.6rem,7vw,2.15rem);line-height:1.2;color:var(--ink)}
+  .card .help{color:var(--ink-soft);font-size:1rem;font-weight:700;margin:0}
+  .card .big-emoji{font-size:3.6rem;line-height:1}
+  .actions{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:16px}
+  .actions.choose{grid-template-columns:1fr 1fr}
+  .actions .btn{background:var(--c);box-shadow:0 6px 0 var(--cd)}
+  .actions .btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+  .actions .btn.truth{background:#3B82C4;box-shadow:0 6px 0 #2A5F92}
+  .actions .btn.dare{background:#E8553D;box-shadow:0 6px 0 #B23B27}
+  .actions .btn{min-height:72px;font-size:1.45rem}
+
+  /* ---------- Avisos ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(120px + var(--safe-b));transform:translate(-50%,20px);
+    background:var(--ink);color:#fff;padding:14px 18px;border-radius:16px;font-weight:800;
+    width:min(90vw,440px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:10;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+  @media (min-height:760px){ .card .text{font-size:clamp(1.8rem,7.5vw,2.4rem)} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 1. INICIO ===== -->
+  <section class="screen" id="inicio">
+    <div class="hero">
+      <div class="logo"><span>💬</span></div>
+      <h1>Sobremesa</h1>
+      <p>Juegos para platicar, reír y conocerse más en familia</p>
+      <div class="confeti" aria-hidden="true">
+        <i style="background:#E8553D"></i><i style="background:#E9A23B"></i><i style="background:#1FA39A"></i><i style="background:#3B82C4"></i><i style="background:#C2408A"></i>
+      </div>
+    </div>
+    <button class="btn" id="btnJugar">¡Jugar!</button>
+  </section>
+
+  <!-- ===== 2. JUGADORES ===== -->
+  <section class="screen" id="jugadores" hidden>
+    <div class="topbar">
+      <button class="icon-btn" data-ir="inicio" aria-label="Regresar">← Atrás</button>
+    </div>
+    <h2 class="title">¿Quién juega?</h2>
+    <p class="subtitle">Escribe el nombre de cada jugador. Mínimo dos.</p>
+    <form class="add-row" id="formJugador" autocomplete="off">
+      <input id="inputNombre" type="text" maxlength="20" placeholder="Nombre" enterkeyhint="done" aria-label="Nombre del jugador">
+      <button class="btn" type="submit" aria-label="Agregar jugador">+</button>
+    </form>
+    <ul class="players" id="listaJugadores"></ul>
+    <p class="hint" id="hintJugadores"></p>
+    <button class="btn" id="btnContinuar">Continuar</button>
+  </section>
+
+  <!-- ===== 3. MODALIDADES ===== -->
+  <section class="screen" id="modalidades" hidden>
+    <div class="topbar">
+      <button class="icon-btn" data-ir="jugadores" aria-label="Regresar a jugadores">← Jugadores</button>
+    </div>
+    <h2 class="title">¿A qué jugamos?</h2>
+    <p class="subtitle" id="resumenJugadores"></p>
+    <div class="modes" id="listaModos"></div>
+  </section>
+
+  <!-- ===== 4. JUEGO ===== -->
+  <section class="screen" id="juego" hidden>
+    <div class="topbar">
+      <button class="icon-btn" id="btnMenu" aria-label="Volver al menú">☰ Menú</button>
+      <span class="mode-pill" id="pillModo"></span>
+    </div>
+    <div class="turn">
+      <small>Le toca a</small>
+      <div class="who" id="turnoNombre"></div>
+    </div>
+    <div class="card-wrap">
+      <article class="card" id="tarjeta" aria-live="polite"></article>
+    </div>
+    <div class="actions" id="acciones"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN DE LAS MODALIDADES (nombre, color, emoji, instrucciones)
+   Puedes cambiar nombres, emojis o colores aquí si quieres.
+   ===================================================================== */
+const MODOS = {
+  verdadreto: { nombre:"Verdad o reto",           emoji:"🎭", color:"#E8553D", oscuro:"#B23B27", suave:"#FDE7E1",
+                desc:"Contesta con la verdad o acepta el reto" },
+  recuerdos:  { nombre:"Recuerdos de familia",    emoji:"📸", color:"#E39A2D", oscuro:"#A96C12", suave:"#FCEFD9",
+                desc:"Historias y momentos que vivimos juntos" },
+  prefieres:  { nombre:"¿Qué prefieres?",         emoji:"⚖️", color:"#1FA39A", oscuro:"#147A73", suave:"#DDF3F0",
+                desc:"Dilemas chistosos de dos opciones",
+                ayuda:"Elige una opción y cuenta por qué." },
+  probable:   { nombre:"¿Quién es más probable que...?", emoji:"👉", color:"#C2408A", oscuro:"#8F2B64", suave:"#F9E2EF",
+                desc:"Todos señalan a alguien de la mesa",
+                ayuda:"A la cuenta de tres, ¡todos señalen a alguien!" },
+  conocenos:  { nombre:"Conócenos mejor",         emoji:"💛", color:"#3B82C4", oscuro:"#2A5F92", suave:"#E0ECF8",
+                desc:"Descubre cosas que no sabías" },
+  sorpresa:   { nombre:"Modo sorpresa",           emoji:"🎲", color:"#6E4BC4", oscuro:"#4E3392", suave:"#ECE5FA",
+                desc:"Una mezcla de todo, al azar" },
+};
+
+/* De qué modalidad es cada tipo de pregunta (para el modo sorpresa) */
+const TIPO_A_MODO = { verdad:"verdadreto", reto:"verdadreto", recuerdos:"recuerdos", prefieres:"prefieres", probable:"probable", conocenos:"conocenos" };
+const COLORES_AVATAR = ["#E8553D","#1FA39A","#3B82C4","#C2408A","#E39A2D","#6E4BC4","#2E9E5B","#D9622B"];
+
+/* =====================================================================
+   ESTADO DEL JUEGO
+   ===================================================================== */
+const estado = {
+  jugadores: [],
+  modo: null,
+  turno: 0,
+  mazos: {},          // barajas en uso: no se repite nada hasta agotarlas
+  tarjeta: null,
+  eligiendo: false,   // en Verdad o reto: esperando que elija
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Navegación entre pantallas ---------- */
+function ir(pantalla){
+  document.querySelectorAll(".screen").forEach(s => s.hidden = (s.id !== pantalla));
+  window.scrollTo(0,0);
+  if (pantalla === "jugadores") pintarJugadores();
+  if (pantalla === "modalidades") pintarModos();
+}
+document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => ir(b.dataset.ir)));
+$("btnJugar").addEventListener("click", () => ir("jugadores"));
+
+/* ---------- Jugadores ---------- */
+try { estado.jugadores = JSON.parse(localStorage.getItem("sobremesa.jugadores")) || []; } catch(e){}
+function guardarJugadores(){ try{ localStorage.setItem("sobremesa.jugadores", JSON.stringify(estado.jugadores)); }catch(e){} }
+
+$("formJugador").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = $("inputNombre");
+  const nombre = input.value.trim().replace(/\s+/g," ");
+  if (!nombre) { input.focus(); return; }
+  if (estado.jugadores.some(j => j.toLowerCase() === nombre.toLowerCase())) {
+    aviso("Ese nombre ya está. Prueba con un apodo 😉"); return;
+  }
+  if (estado.jugadores.length >= 16) { aviso("¡Máximo 16 jugadores!"); return; }
+  estado.jugadores.push(nombre);
+  input.value = "";
+  input.focus();
+  guardarJugadores();
+  pintarJugadores();
+});
+
+function pintarJugadores(){
+  const ul = $("listaJugadores");
+  ul.innerHTML = "";
+  if (!estado.jugadores.length) {
+    const li = document.createElement("li");
+    li.className = "empty"; li.style.display = "block";
+    li.textContent = "Todavía no hay jugadores. ¡Agrega al primero!";
+    ul.appendChild(li);
+  }
+  estado.jugadores.forEach((nombre, i) => {
+    const li = document.createElement("li");
+    const av = document.createElement("span");
+    av.className = "avatar"; av.style.background = COLORES_AVATAR[i % COLORES_AVATAR.length];
+    av.textContent = nombre.charAt(0).toUpperCase();
+    const n = document.createElement("span");
+    n.className = "name"; n.textContent = nombre;
+    const x = document.createElement("button");
+    x.className = "remove"; x.textContent = "✕"; x.setAttribute("aria-label", "Quitar a " + nombre);
+    x.addEventListener("click", () => { estado.jugadores.splice(i,1); guardarJugadores(); pintarJugadores(); });
+    li.append(av, n, x);
+    ul.appendChild(li);
+  });
+  const faltan = 2 - estado.jugadores.length;
+  $("btnContinuar").disabled = faltan > 0;
+  $("hintJugadores").textContent = faltan > 0 ? (faltan === 2 ? "Agrega al menos dos jugadores." : "Falta un jugador más.") : "";
+}
+$("btnContinuar").addEventListener("click", () => { if (estado.jugadores.length >= 2) ir("modalidades"); });
+
+/* ---------- Modalidades ---------- */
+function pintarModos(){
+  const n = estado.jugadores.length;
+  $("resumenJugadores").textContent = `Juegan ${n}: ${estado.jugadores.join(", ")}.`;
+  const cont = $("listaModos");
+  cont.innerHTML = "";
+  Object.entries(MODOS).forEach(([clave, m]) => {
+    const b = document.createElement("button");
+    b.className = "mode";
+    b.style.setProperty("--c", m.color);
+    b.style.setProperty("--cd", m.oscuro);
+    b.innerHTML = `<span class="emoji"></span><span><strong></strong><small></small></span>`;
+    b.querySelector(".emoji").textContent = m.emoji;
+    b.querySelector("strong").textContent = m.nombre;
+    b.querySelector("small").textContent = m.desc;
+    b.addEventListener("click", () => empezar(clave));
+    cont.appendChild(b);
+  });
+}
+
+/* ---------- Barajas (sin repetir hasta agotar) ---------- */
+function barajar(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function preguntasDe(claveMazo){
+  if (claveMazo === "sorpresa") return PREGUNTAS.filter(p => TIPO_A_MODO[p.modo]);
+  return PREGUNTAS.filter(p => p.modo === claveMazo);
+}
+const NOMBRE_MAZO = { verdad:"verdades", reto:"retos", recuerdos:"Recuerdos de familia", prefieres:"¿Qué prefieres?", probable:"¿Quién es más probable que...?", conocenos:"Conócenos mejor", sorpresa:"Modo sorpresa" };
+
+function sacar(claveMazo){
+  let mazo = estado.mazos[claveMazo];
+  if (!mazo) {
+    mazo = estado.mazos[claveMazo] = { pila: barajar(preguntasDe(claveMazo)), ultima: null };
+  }
+  if (!mazo.pila.length) {
+    const todas = preguntasDe(claveMazo);
+    if (!todas.length) return { modo: claveMazo, texto: "No hay preguntas en esta modalidad. Agrégalas en el archivo." };
+    mazo.pila = barajar(todas);
+    // que la primera de la nueva baraja no sea la misma que acaba de salir
+    if (mazo.pila.length > 1 && mazo.pila[mazo.pila.length-1] === mazo.ultima) {
+      [mazo.pila[0], mazo.pila[mazo.pila.length-1]] = [mazo.pila[mazo.pila.length-1], mazo.pila[0]];
+    }
+    const etiqueta = claveMazo === "verdad" || claveMazo === "reto" ? `todos los ${NOMBRE_MAZO[claveMazo]}` : `todas las tarjetas de ${NOMBRE_MAZO[claveMazo]}`;
+    aviso(`¡Ya salieron ${etiqueta}! Volvemos a barajar 🔄`);
+  }
+  const p = mazo.pila.pop();
+  mazo.ultima = p;
+  return p;
+}
+
+/* ---------- Juego ---------- */
+function empezar(clave){
+  estado.modo = clave;
+  estado.turno = 0;
+  const m = MODOS[clave];
+  const juego = $("juego");
+  juego.style.setProperty("--c", m.color);
+  juego.style.setProperty("--cd", m.oscuro);
+  juego.style.setProperty("--soft", m.suave);
+  $("pillModo").textContent = `${m.emoji} ${m.nombre}`;
+  ir("juego");
+  nuevoTurno(false);
+}
+
+function nuevoTurno(animar = true){
+  $("turnoNombre").textContent = estado.jugadores[estado.turno];
+  if (estado.modo === "verdadreto") {
+    estado.eligiendo = true;
+    mostrarTarjeta(null, animar);
+  } else {
+    mostrarTarjeta(sacar(estado.modo), animar);
+  }
+}
+
+function mostrarTarjeta(pregunta, animar){
+  const card = $("tarjeta");
+  const pintar = () => {
+    estado.tarjeta = pregunta;
+    card.innerHTML = "";
+    const add = (tag, cls, txt) => { const el = document.createElement(tag); el.className = cls; el.textContent = txt; card.appendChild(el); return el; };
+
+    if (!pregunta) {
+      // Verdad o reto: primero se elige
+      add("div","big-emoji","🎭");
+      add("div","text","¿Verdad o reto?");
+      add("p","help","Tú decides. ¡Sin trampas!");
+      pintarAcciones(true);
+      return;
+    }
+
+    const modoDeTarjeta = TIPO_A_MODO[pregunta.modo] || estado.modo;
+    const m = MODOS[modoDeTarjeta];
+    let etiqueta = "";
+    if (pregunta.modo === "verdad") etiqueta = "Verdad";
+    else if (pregunta.modo === "reto") etiqueta = "Reto";
+    if (estado.modo === "sorpresa") {
+      etiqueta = `${m.emoji} ${m.nombre}` + (etiqueta ? ` · ${etiqueta}` : "");
+      card.style.setProperty("--c", m.color);
+      card.style.setProperty("--cd", m.oscuro);
+      card.style.setProperty("--soft", m.suave);
+    } else {
+      card.style.removeProperty("--c"); card.style.removeProperty("--cd"); card.style.removeProperty("--soft");
+    }
+    if (etiqueta) add("span","tag",etiqueta);
+    add("div","text",pregunta.texto);
+    if (m && m.ayuda) add("p","help",m.ayuda);
+    pintarAcciones(false);
+  };
+
+  if (!animar) { pintar(); return; }
+  card.classList.add("out");
+  setTimeout(() => {
+    pintar();
+    card.classList.remove("out");
+    card.classList.add("pre");
+    void card.offsetWidth;          // reinicia la animación
+    card.classList.remove("pre");
+  }, 200);
+}
+
+function pintarAcciones(elegir){
+  const cont = $("acciones");
+  cont.innerHTML = "";
+  cont.className = "actions" + (elegir ? " choose" : "");
+  const boton = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = txt; b.addEventListener("click", fn); cont.appendChild(b); };
+
+  if (elegir) {
+    boton("Verdad", "truth", () => { estado.eligiendo = false; mostrarTarjeta(sacar("verdad"), true); });
+    boton("Reto", "dare", () => { estado.eligiendo = false; mostrarTarjeta(sacar("reto"), true); });
+  } else {
+    boton("Saltar", "ghost", saltar);
+    boton("Siguiente →", "", siguiente);
+  }
+}
+
+/* Siguiente: le toca al próximo jugador */
+function siguiente(){
+  estado.turno = (estado.turno + 1) % estado.jugadores.length;
+  nuevoTurno(true);
+}
+/* Saltar: el mismo jugador recibe otra tarjeta */
+function saltar(){
+  const t = estado.tarjeta;
+  if (estado.modo === "verdadreto" && t) mostrarTarjeta(sacar(t.modo), true);
+  else mostrarTarjeta(sacar(estado.modo), true);
+}
+
+$("btnMenu").addEventListener("click", () => ir("modalidades"));
+
+/* ---------- Avisos ---------- */
+let timerAviso;
+function aviso(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => t.classList.remove("show"), 2600);
+}
+</script>
+</body>
+</html>
